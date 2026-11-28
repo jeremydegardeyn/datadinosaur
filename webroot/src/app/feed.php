@@ -40,6 +40,12 @@ echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
         "\n*This post includes an interactive quiz. [Open the post to take it]({$url}).*\n",
         $p['content']
     );
+    // Embedded pages (:::embed) are iframes, which feed readers drop.
+    $md = preg_replace(
+        '/^:::[ \t]*embed\b.*?^:::[ \t]*\r?$/ims',
+        "\n*This post includes an interactive page. [Open the post to see it]({$url}).*\n",
+        $md
+    );
     $html = render_post_html($md);
     // Feed readers need absolute URLs for images and links.
     $html = preg_replace('#(src|href)="/(?!/)#', '$1="' . $base . '/', $html);

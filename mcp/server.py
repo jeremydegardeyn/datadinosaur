@@ -114,7 +114,7 @@ def get_post(post_id: int) -> dict:
     """Fetch a single post's full record by id, including its raw Markdown
     `content`. Use this before update_post to read the current body, splice in
     your change, and write the whole content field back — so edits never lose
-    images, captions, or :::slideshow / :::quiz blocks."""
+    images, captions, or :::slideshow / :::quiz / :::embed blocks."""
     return _api_get({"action": "admin_get", "post_id": post_id})
 
 @mcp.tool()

@@ -33,6 +33,23 @@ function render_post_html(string $markdown): string
         $markdown
     );
 
+    // Embed blocks show a whole HTML page (an explainer, a report, a demo)
+    // hosted under /embeds/ on this site, in a sandboxed iframe with its own
+    // CSS and scripts. Pulled out of the raw Markdown the same way as quizzes.
+    //     :::embed /embeds/cx-journeys/ height=1400
+    //     Optional caption, shown under the frame.
+    //     :::
+    $embeds   = [];
+    $markdown = preg_replace_callback(
+        '/^:::[ \t]*embed\b([^\r\n]*)\r?\n(.*?)^:::[ \t]*\r?$/ims',
+        function ($m) use (&$embeds) {
+            $token = 'DDEMBEDPLACEHOLDER' . count($embeds) . 'X';
+            $embeds[] = dd_build_embed($m[1], $m[2]);
+            return "\n\n" . $token . "\n\n";
+        },
+        $markdown
+    );
+
     $pd = new Parsedown();
     $pd->setSafeMode(true);
     $html = enhance_post_images($pd->text($markdown));
@@ -40,7 +57,49 @@ function render_post_html(string $markdown): string
     foreach ($quizzes as $i => $quizHtml) {
         $html = str_replace('<p>DDQUIZPLACEHOLDER' . $i . 'X</p>', $quizHtml, $html);
     }
+    foreach ($embeds as $i => $embedHtml) {
+        $html = str_replace('<p>DDEMBEDPLACEHOLDER' . $i . 'X</p>', $embedHtml, $html);
+    }
     return $html;
+}
+
+/**
+ * Build the iframe for an :::embed block. $args is the rest of the opening
+ * line (the page's path, then an optional height=N starting height in pixels);
+ * $inner is the optional caption.
+ *
+ * Only pages under /embeds/ on this site are allowed. nginx serves that folder
+ * with a CSP sandbox header, so an embedded page gets an opaque origin even
+ * when it is opened directly, and its scripts can't read this site's cookies
+ * or call its APIs as the visitor. The iframe's sandbox attribute does the
+ * same inside the post. The page includes /embeds/embed.js, which reports its
+ * height so blog-embed.js can size the frame to fit.
+ */
+function dd_build_embed(string $args, string $inner): string
+{
+    $args = trim($args);
+    $src  = (string) (preg_split('/\s+/', $args)[0] ?? '');
+    // A query string is allowed so one page can serve several embeds, for
+    // example /embeds/cx-journeys/?part=conversations.
+    if (!preg_match('#^/embeds/[A-Za-z0-9][A-Za-z0-9._~/-]*(\?[A-Za-z0-9._~=&-]*)?$#', $src) || str_contains($src, '..')) {
+        return '<p class="dd-embed-error">Embed not shown: the page must be a path under /embeds/ on this site.</p>';
+    }
+    $height = 900;
+    if (preg_match('/\bheight=(\d{2,5})\b/', $args, $hm)) {
+        $height = max(150, min(20000, (int) $hm[1]));
+    }
+    $caption = trim((string) preg_replace('/\s+/', ' ', $inner));
+    $esc     = fn (string $s) => htmlspecialchars($s, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    $title   = $caption !== '' ? $caption : 'Embedded page';
+
+    return '<figure class="dd-embed">'
+         . '<iframe class="dd-embed-frame" src="' . $esc($src) . '" title="' . $esc($title) . '"'
+         . ' style="height:' . $height . 'px" loading="lazy"'
+         . ' sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"'
+         . ' referrerpolicy="strict-origin-when-cross-origin"></iframe>'
+         . '<figcaption>' . ($caption !== '' ? $esc($caption) . ' ' : '')
+         . '<a href="' . $esc($src) . '" target="_blank" rel="noopener">Open it full page</a></figcaption>'
+         . '</figure>';
 }
 
 /** A run of `>` notes followed by another option are per-option explanations
@@ -582,7 +641,8 @@ function get_recent_posts(int $limit = 5): array
 
 function auto_excerpt(string $content, int $length = 200): string
 {
-    $plain = strip_tags($content);
+    // Drop the ::: marker lines of embed, slideshow and quiz blocks.
+    $plain = trim((string) preg_replace('/^:::[^\r\n]*\r?$/m', '', strip_tags($content)));
     if (mb_strlen($plain) <= $length) return $plain;
     return mb_substr($plain, 0, $length) . '…';
 }

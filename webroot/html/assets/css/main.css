@@ -570,6 +570,15 @@ select { cursor: pointer; }
   .post-image-left, .post-image-right { float: none; max-width: 100%; margin: 1.75rem 0; }
 }
 
+/* ---- Embedded page (:::embed … ::: in a post) ---- */
+.dd-embed { margin: 1.75rem 0; }
+.dd-embed-frame {
+  display: block; width: 100%; border: 1px solid var(--border);
+  border-radius: var(--radius-lg); background: var(--surface);
+}
+.dd-embed figcaption { margin-top: .5rem; font-size: .82rem; color: var(--text-muted); font-style: italic; text-align: center; }
+.dd-embed-error { padding: .75rem 1rem; border: 1px dashed var(--border); border-radius: var(--radius); color: var(--text-muted); font-size: .9rem; }
+
 /* ---- Blog slideshow (:::slideshow … ::: in a post) ---- */
 .dd-slideshow {
   position: relative; margin: 1.75rem 0;

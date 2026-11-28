@@ -257,6 +257,9 @@ $cta = match (true) {
 <?php endif; ?>
 <script src="/assets/js/blog-slideshow.js?v=1" defer></script>
 <script src="/assets/js/blog-quiz.js?v=8" defer></script>
+<?php if (str_contains($html_content, 'dd-embed-frame')): ?>
+<script src="/assets/js/blog-embed.js?v=1" defer></script>
+<?php endif; ?>
 <script src="/assets/js/post.js?v=1" defer></script>
 
 <!-- Comments -->
