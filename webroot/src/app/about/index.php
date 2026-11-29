@@ -5,7 +5,7 @@
 <section class="container about-section">
   <div class="about-body">
     <div class="about-head">
-      <img src="/assets/images/favicon-180.png" alt="" width="72" height="72">
+      <img src="/assets/images/jeremy-degardeyn.jpg" alt="Jeremy DeGardeyn" width="112" height="112">
       <div>
         <p class="about-lede">Hi, I'm Jeremy DeGardeyn, the human behind DataDinosaur.</p>
         <p class="about-role"><?= e($config['site']['author_title'] ?? 'Data & AI Architect') ?> ·

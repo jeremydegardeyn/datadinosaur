@@ -996,8 +996,9 @@ a.bb-card:hover { border-color: var(--primary); transform: translateY(-3px); }
 
 /* ---- About, brain breaks, resources ---- */
 .about-head { display: flex; gap: 1rem; align-items: center; margin-bottom: 1.5rem; }
-.about-head img { border-radius: 50%; background: var(--surface); border: 1px solid var(--border); }
+.about-head img { flex-shrink: 0; border-radius: 50%; background: var(--surface); border: 1px solid var(--border); object-fit: cover; }
 .about-head .about-lede { margin-bottom: .15rem; }
+@media (max-width: 500px) { .about-head img { width: 88px; height: 88px; } }
 .about-role { color: var(--text-muted); font-size: .9rem; margin: 0 !important; }
 .about-series { margin: 0 0 1.15rem 1.25rem; }
 .bb-badge .icon { color: var(--primary); }
