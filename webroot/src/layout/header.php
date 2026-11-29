@@ -46,7 +46,7 @@ try { var t = localStorage.getItem('dd-theme'); if (t === 'light' || t === 'dark
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="/assets/css/main.css?v=17">
+<link rel="stylesheet" href="/assets/css/main.css?v=18">
 <?php if (($config['ads']['enabled'] ?? false) && !empty($config['ads']['header_ad_code'])): ?>
 <?= $config['ads']['header_ad_code'] ?>
 <?php endif; ?>

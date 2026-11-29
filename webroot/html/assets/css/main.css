@@ -824,7 +824,7 @@ a.bb-card:hover { border-color: var(--primary); transform: translateY(-3px); }
 .bb-card-soon .bb-badge { color: var(--text-muted); }
 
 /* ---- About ---- */
-.about-section { padding: 1rem 0 4rem; }
+.about-section { padding-top: 1rem; padding-bottom: 4rem; }
 .about-body { max-width: 68ch; margin: 0 auto; }
 .about-body p { margin-bottom: 1.15rem; }
 .about-lede { font-size: 1.2rem; color: var(--heading); font-weight: 600; }
